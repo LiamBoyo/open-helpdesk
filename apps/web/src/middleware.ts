@@ -1,66 +1,100 @@
 /**
- * Multi-tenant resolution by subdomain.
+ * Explicit two-surface routing for the single-tenant self-hosted deployment,
+ * while retaining the upstream subdomain-based tenant routing for SaaS/dev.
  *
- * {slug}.$BASE_DOMAIN            → agent space + admin + portal of tenant "slug"
- * $BASE_DOMAIN (bare domain)     → DEFAULT_TENANT_SLUG (single-tenant self-hosted), otherwise 404
- * reserved subdomain             → 404 (www, console, api, status, docs)
- * custom domain (EE)             → resolution in the database, outside Lot 0
+ * help.soverix.chat  -> customer portal (/help internally)
+ * staff.soverix.chat -> agent workspace (/app internally)
  *
- * In dev: acme.localhost:3000 works with no DNS configuration.
+ * The two hosts intentionally keep separate host-only cookies.
  */
 import { NextResponse, type NextRequest } from "next/server";
 import { RESERVED_SUBDOMAINS } from "@openhelpdesk/config";
 import { WORKSPACE_NOT_FOUND } from "@/lib/workspace-not-found";
 
 const BASE_DOMAIN = (process.env.BASE_DOMAIN ?? "localhost:3000").toLowerCase();
+const PORTAL_HOST = (process.env.PORTAL_HOST ?? "").toLowerCase();
+const STAFF_HOST = (process.env.STAFF_HOST ?? "").toLowerCase();
 
-/**
- * Shape only — never existence.
- *
- * There is no database on the edge, so a slug that merely *looks* right gets
- * through here; whether the workspace exists is settled downstream by
- * `requireTenant()` (see lib/tenant.ts). Both checks are needed: this one keeps
- * reserved subdomains out, that one keeps invented ones out.
- */
+type Surface = "portal" | "staff" | "legacy";
+
 function resolveTenantSlug(host: string): string | null {
   const h = host.toLowerCase();
-  if (h === BASE_DOMAIN) {
-    return process.env.DEFAULT_TENANT_SLUG ?? null;
-  }
-  if (!h.endsWith(`.${BASE_DOMAIN}`)) {
-    // Custom domain (EE feature): will require a resolution in the database.
-    return null;
-  }
+  if (h === BASE_DOMAIN) return process.env.DEFAULT_TENANT_SLUG ?? null;
+  if (!h.endsWith(`.${BASE_DOMAIN}`)) return null;
   const slug = h.slice(0, -(BASE_DOMAIN.length + 1));
   if (!slug || slug.includes(".")) return null;
   if ((RESERVED_SUBDOMAINS as readonly string[]).includes(slug)) return null;
   return slug;
 }
 
+function cleanLegacyPortalPath(pathname: string): string | null {
+  if (pathname === "/help") return "/";
+  if (pathname.startsWith("/help/")) return pathname.slice("/help".length);
+  return null;
+}
+
+function staffInternalPath(pathname: string): string | null {
+  if (pathname === "/") return "/app";
+  const routes = [
+    ["/tickets", "/app/tickets"],
+    ["/contacts", "/app/contacts"],
+    ["/organizations", "/app/organizations"],
+    ["/reports", "/app/reports"],
+    ["/kb", "/app/kb"],
+    ["/settings", "/app/settings"],
+  ] as const;
+  for (const [publicPath, internalPath] of routes) {
+    if (pathname === publicPath || pathname.startsWith(`${publicPath}/`)) {
+      return `${internalPath}${pathname.slice(publicPath.length)}`;
+    }
+  }
+  return null;
+}
+
+function staffPublicPath(pathname: string): string | null {
+  if (pathname === "/app") return "/";
+  const routes = [
+    ["/app/tickets", "/tickets"],
+    ["/app/contacts", "/contacts"],
+    ["/app/organizations", "/organizations"],
+    ["/app/reports", "/reports"],
+    ["/app/kb", "/kb"],
+    ["/app/settings", "/settings"],
+  ] as const;
+  for (const [internalPath, publicPath] of routes) {
+    if (pathname === internalPath || pathname.startsWith(`${internalPath}/`)) {
+      return `${publicPath}${pathname.slice(internalPath.length)}`;
+    }
+  }
+  // Deliberately do not rewrite /app/desk: it is the service-desk module.
+  // /desk remains the separate employee portal.
+  return null;
+}
+
 export function middleware(request: NextRequest) {
-  // Ingestion webhooks carry no tenant in the host: the tenant is resolved from
-  // the recipient address. Do not require a subdomain here.
-  if (request.nextUrl.pathname.startsWith("/api/ingress/")) {
+  const pathname = request.nextUrl.pathname;
+
+  // These endpoints resolve tenants independently of the request host.
+  if (pathname.startsWith("/api/ingress/") || pathname === "/api/health") {
     return NextResponse.next();
   }
 
-  // Machine health (Prometheus, every 30 s) is tenant-free too: a prober knows
-  // the machine, not a workspace, and a 404 here would read as an outage.
-  if (request.nextUrl.pathname === "/api/health") {
-    return NextResponse.next();
-  }
+  const hostHeader = request.headers.get("host") ?? "";
+  const hostname = request.nextUrl.hostname.toLowerCase();
+  let slug: string | null = null;
+  let surface: Surface = "legacy";
 
-  const host = request.headers.get("host") ?? "";
-  const slug = resolveTenantSlug(host);
+  if (STAFF_HOST && (hostname === STAFF_HOST || hostHeader.toLowerCase() === STAFF_HOST)) {
+    slug = process.env.DEFAULT_TENANT_SLUG ?? null;
+    surface = "staff";
+  } else if (PORTAL_HOST && (hostname === PORTAL_HOST || hostHeader.toLowerCase() === PORTAL_HOST)) {
+    slug = process.env.DEFAULT_TENANT_SLUG ?? null;
+    surface = "portal";
+  } else {
+    slug = resolveTenantSlug(hostHeader);
+  }
 
   if (!slug) {
-    // The only product message that CANNOT be translated, and it is not an
-    // oversight: the language comes from the tenant, and the tenant is precisely
-    // what could not be resolved. Besides, it addresses whoever hosts the
-    // instance, not a user — hence the mention of the environment variable.
-    // In cloud (SIGNUP_URL defined), the page invites creating a workspace.
-    // Same words as app/not-found.tsx, from lib/workspace-not-found.ts: same
-    // situation for the visitor, and React is not available in this runtime.
     const signupUrl = process.env.SIGNUP_URL;
     if (signupUrl) {
       return new NextResponse(
@@ -80,8 +114,61 @@ export function middleware(request: NextRequest) {
 
   const headers = new Headers(request.headers);
   headers.set("x-tenant-slug", slug);
-  // Server layouts have no access to the path: suspension (ST-11) needs it.
-  headers.set("x-pathname", request.nextUrl.pathname);
+
+  if (surface === "portal") {
+    // Normalize old /help URLs so existing in-app links and old emails still
+    // work, while the customer always sees clean public URLs.
+    const legacyPath = cleanLegacyPortalPath(pathname);
+    if (legacyPath !== null) {
+      const url = request.nextUrl.clone();
+      url.pathname = legacyPath;
+      return NextResponse.redirect(url, 308);
+    }
+
+    const portalRoutes = [
+      ["/login", "/help/login"],
+      ["/auth", "/help/auth"],
+      ["/articles", "/help/articles"],
+      ["/categories", "/help/categories"],
+      ["/requests", "/help/requests"],
+      ["/organization", "/help/organization"],
+      ["/search", "/help/search"],
+    ] as const;
+    let internalPath: string | null = pathname === "/" ? "/help" : null;
+    for (const [publicPath, routePath] of portalRoutes) {
+      if (pathname === publicPath || pathname.startsWith(`${publicPath}/`)) {
+        internalPath = `${routePath}${pathname.slice(publicPath.length)}`;
+        break;
+      }
+    }
+    if (internalPath) {
+      headers.set("x-pathname", internalPath);
+      const url = request.nextUrl.clone();
+      url.pathname = internalPath;
+      return NextResponse.rewrite(url, { request: { headers } });
+    }
+  }
+
+  if (surface === "staff") {
+    // Old internal links remain valid but are canonicalized to clean URLs.
+    const publicPath = staffPublicPath(pathname);
+    if (publicPath !== null) {
+      const url = request.nextUrl.clone();
+      url.pathname = publicPath;
+      return NextResponse.redirect(url, 308);
+    }
+
+    const internalPath = staffInternalPath(pathname);
+    if (internalPath) {
+      headers.set("x-pathname", internalPath);
+      const url = request.nextUrl.clone();
+      url.pathname = internalPath;
+      return NextResponse.rewrite(url, { request: { headers } });
+    }
+  }
+
+  // Legacy subdomain-based installations keep their original behaviour.
+  headers.set("x-pathname", pathname);
   return NextResponse.next({ request: { headers } });
 }
 

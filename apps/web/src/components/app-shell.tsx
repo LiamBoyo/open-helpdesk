@@ -56,8 +56,8 @@ export type ShellAgent = {
 
 const RAIL = [
   {
-    href: "/app/tickets",
-    match: "/app/tickets",
+    href: "/tickets",
+    match: "/tickets",
     labelKey: "app.shell.inbox",
     d: "M22 12h-6l-2 3h-4l-2-3H2 M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z",
   },
@@ -69,26 +69,26 @@ const RAIL = [
     d: "M15 7a2 2 0 0 1 2 2 M21 9a6 6 0 0 1-7.74 5.74L11 17H9v2H7v2H4a1 1 0 0 1-1-1v-2.59a1 1 0 0 1 .29-.7l6-6A6 6 0 1 1 21 9z",
   },
   {
-    href: "/app/contacts",
-    match: "/app/contacts",
+    href: "/contacts",
+    match: "/contacts",
     labelKey: "app.shell.contacts",
     d: "M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M23 21v-2a4 4 0 0 0-3-3.87",
   },
   {
-    href: "/app/organizations",
-    match: "/app/organizations",
+    href: "/organizations",
+    match: "/organizations",
     labelKey: "app.shell.organizations",
     d: "M3 21h18 M5 21V7l7-4v18 M19 21V11l-7-4 M9 9h.01M9 13h.01M9 17h.01",
   },
   {
-    href: "/app/reports",
-    match: "/app/reports",
+    href: "/reports",
+    match: "/reports",
     labelKey: "app.shell.reports",
     d: "M18 20V10 M12 20V4 M6 20v-6",
   },
   {
-    href: "/app/kb",
-    match: "/app/kb",
+    href: "/kb",
+    match: "/kb",
     labelKey: "app.shell.knowledgeBase",
     d: "M4 19.5A2.5 2.5 0 0 1 6.5 17H20 M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z",
   },
@@ -145,7 +145,7 @@ export function RailNav({ inboxBadge, serviceDesk = false }: { inboxBadge: numbe
       }}
     >
       {rail.map(({ href, match, labelKey, d }) => {
-        const active = pathname.startsWith(match);
+        const active = pathname.startsWith(match) || pathname.startsWith(`/app${match}`);
         return (
           <Link
             key={labelKey}
@@ -276,13 +276,15 @@ function deskLeaf(pathname: string, t: ReturnType<typeof useT>): string {
 }
 
 function crumbFor(pathname: string, t: ReturnType<typeof useT>): Crumb {
-  if (pathname.startsWith("/app/contacts")) return { root: t("app.shell.contacts"), leaf: "" };
-  if (pathname.startsWith("/app/organizations"))
-    return { root: t("app.shell.organizations"), leaf: "" };
-  if (pathname.startsWith("/app/reports")) return { root: t("app.shell.reports"), leaf: "" };
-  if (pathname.startsWith("/app/kb")) return { root: t("app.shell.knowledgeBase"), leaf: "" };
-  if (pathname.startsWith("/app/settings")) return { root: t("app.shell.settings"), leaf: "" };
   if (pathname.startsWith("/app/desk")) return { root: t("desk.it.rail"), leaf: deskLeaf(pathname, t) };
+  const path = pathname.startsWith("/app/") ? pathname.slice(4) : pathname;
+  if (path === "/" || path === "/app") return { root: "Dashboard", leaf: "" };
+  if (path.startsWith("/contacts")) return { root: t("app.shell.contacts"), leaf: "" };
+  if (path.startsWith("/organizations"))
+    return { root: t("app.shell.organizations"), leaf: "" };
+  if (path.startsWith("/reports")) return { root: t("app.shell.reports"), leaf: "" };
+  if (path.startsWith("/kb")) return { root: t("app.shell.knowledgeBase"), leaf: "" };
+  if (path.startsWith("/settings")) return { root: t("app.shell.settings"), leaf: "" };
   return { root: t("app.shell.inbox"), leaf: "" };
 }
 
@@ -381,7 +383,7 @@ export function TopBar({
         c'est la moitié visible de ce qu'on lui vend sous le nom de marque
         blanche.
       */}
-      <Link href="/app/tickets" className="flex items-center" style={{ gap: 9 }}>
+      <Link href="/" className="flex items-center" style={{ gap: 9 }}>
         {logoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -472,7 +474,7 @@ export function TopBar({
       </button>
 
       <Link
-        href="/app/tickets/new"
+        href="/tickets/new"
         data-tour="new"
         className="flex items-center whitespace-nowrap font-semibold"
         style={{
@@ -731,7 +733,7 @@ export function TopBar({
 
               {agent.isManager && (
                 <Link
-                  href="/app/settings/general"
+                  href="/settings/general"
                   onClick={() => setOpen("none")}
                   className="ohd-row flex items-center"
                   style={{ gap: 11, padding: "10px 15px", fontSize: 13, color: "var(--ink-2)" }}

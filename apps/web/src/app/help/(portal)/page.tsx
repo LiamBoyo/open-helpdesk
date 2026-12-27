@@ -16,10 +16,12 @@ export default async function HelpHome() {
   const [categories, popular] = showKb
     ? await Promise.all([listPublishedCategories(tenant.id), popularArticles(tenant.id, 5)])
     : [[], []];
-  // The welcome text set in ST-09 takes precedence over the translation: it is the
-  // tenant's voice, written in their own language.
-  const welcome =
-    (tenant.portalConfig as { welcomeText?: string } | null)?.welcomeText || t("home.title");
+  // Split the tenant's welcome text into a heading and a subtitle.
+  const welcomeText =
+    (tenant.portalConfig as { welcomeText?: string } | null)?.welcomeText?.trim();
+  const welcomeMatch = welcomeText?.match(/^(.+?[.!?])(?:\s+|\n+)(.+)$/s);
+  const welcome = welcomeMatch?.[1] || welcomeText || t("home.title");
+  const welcomeSubtitle = welcomeMatch?.[2] || t("home.subtitle");
 
   return (
     <div className="pt-rise-hero">
@@ -49,7 +51,7 @@ export default async function HelpHome() {
               className="mx-auto max-w-[50ch] text-[16.5px]"
               style={{ color: "var(--ink-2)", textWrap: "pretty" }}
             >
-              {t("home.subtitle")}
+              {welcomeSubtitle}
             </p>
           </div>
           {showKb && <PortalSearchBar />}

@@ -20,17 +20,19 @@ export async function GET(request: NextRequest) {
   }
   const tenant = await getPortalTenant();
   const token = request.nextUrl.searchParams.get("token") ?? "";
-  const to = request.nextUrl.searchParams.get("to") ?? "/help/requests";
+  const to = request.nextUrl.searchParams.get("to") ?? "/requests";
   /*
-   * Two destinations only: a portal page, or the mobile handover that turns
-   * this browser session into an app session (MC-00). Anything else falls back
-   * to the requests list — a magic link that forwards wherever its query string
-   * says would be an open redirect signed by us.
+   * Only known customer-portal destinations and the mobile handover are allowed.
+   * Absolute/protocol-relative destinations remain rejected to prevent an
+   * open redirect. Legacy /help destinations remain accepted for older emails.
    */
+  const isPortalPage =
+    /^\/(?:requests|articles|categories|organization|search)(?:[/?#]|$)/.test(to) ||
+    /^\/help(?:[/?#]|$)/.test(to);
   const safeTo =
-    to.startsWith("/help") || to.startsWith("/api/v1/portal/auth/handoff")
+    isPortalPage || to.startsWith("/api/v1/portal/auth/handoff")
       ? to
-      : "/help/requests";
+      : "/requests";
 
   if (!tenant) return NextResponse.redirect(new URL("/help/login", base));
   const contactId = verifyPortalToken(tenant.id, token);

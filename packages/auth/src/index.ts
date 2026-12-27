@@ -80,6 +80,8 @@ export const auth = betterAuth({
     `http://*.${baseDomain}`,
     `https://${baseDomain}`,
     `https://*.${baseDomain}`,
+    ...(process.env.BETTER_AUTH_URL ? [process.env.BETTER_AUTH_URL] : []),
+    ...(process.env.PORTAL_URL ? [process.env.PORTAL_URL] : []),
   ],
   database: drizzleAdapter(db, {
     provider: "pg",

@@ -59,8 +59,11 @@ export async function sendPortalMagicLink(
 ): Promise<void> {
   const baseDomain = process.env.BASE_DOMAIN ?? "localhost:3000";
   const protocol = baseDomain.includes("localhost") ? "http" : "https";
+  const portalBase =
+    process.env.PORTAL_URL?.replace(/\/+$/, "") ??
+    `${protocol}://${tenant.slug}.${baseDomain}/help`;
   const token = magicLinkToken(tenant.id, contact.id);
-  const url = `${protocol}://${tenant.slug}.${baseDomain}/help/auth?token=${token}&to=${encodeURIComponent(redirectTo)}`;
+  const url = `${portalBase}/auth?token=${token}&to=${encodeURIComponent(redirectTo)}`;
   await sendTenantEmail({
     tenantId: tenant.id,
     to: contact.email,

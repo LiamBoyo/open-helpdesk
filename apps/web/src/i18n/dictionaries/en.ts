@@ -15,7 +15,7 @@ import type { Message } from "../dictionary";
 import { desk_en } from "./desk/en";
 
 export const en = {
-  "chrome.defaultName": "Help centre",
+  "chrome.defaultName": "Help Center",
   "chrome.submitRequest": "Submit a request",
   "chrome.submitShort": "Submit",
   "chrome.myRequests": "My requests",
@@ -27,7 +27,7 @@ export const en = {
     "This service is temporarily suspended: browsing remains available, new requests are disabled.",
   "chrome.copyright": "© {year} {name}",
 
-  "home.eyebrow": "Help centre",
+  "home.eyebrow": "Help Center",
   "home.title": "How can we help?",
   "home.subtitle":
     "Browse the guides, or contact our team Monday to Friday, 9 am to 6 pm.",
@@ -37,7 +37,7 @@ export const en = {
   "home.ctaTitle": "Can't find what you're looking for?",
   "home.ctaBody": "Our team replies in 34 minutes on average during business hours.",
 
-  "search.placeholder": "Search the help centre…",
+  "search.placeholder": "Search for answers...",
   "search.emptyTitle": "No results for “{query}”",
   "search.emptyBody": "Try broader terms, or describe your situation to our team.",
   "search.breadcrumb": "Search",
