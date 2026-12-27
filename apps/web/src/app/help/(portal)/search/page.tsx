@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPortalContact, getPortalTenant } from "@/lib/portal-auth";
 import { canReadKb } from "@/lib/portal-config";
-import { searchArticles } from "@/lib/portal-data";
+import { searchArticles } from "@/lib/kb-translations";
 import { getT } from "@/i18n/server";
 
 /** Help center search results (PT-01) — empty state verbatim from the mockup. */

@@ -6,6 +6,10 @@ import { and, asc, count, desc, eq, inArray, isNotNull, isNull, sql } from "driz
 import { getT } from "@/i18n/server";
 import { card, primaryAction, secondaryAction } from "@/components/v2-page";
 import { createCategory, deleteCategory, renameCategory } from "./actions";
+import { articleTranslationStates } from "@/lib/kb-translations";
+import { portalLocales } from "@/i18n/portal-locale";
+import { soverixText } from "@/i18n/soverix";
+import { TranslationPills } from "@/components/soverix/kb-language-tabs";
 
 /**
  * AG-10 — Knowledge base (V2): a 232 px category rail on the panel, then a
@@ -154,6 +158,12 @@ export default async function KbPage({
           )
           .orderBy(desc(kbArticles.updatedAt))
       : [];
+
+  // Soverix: which articles already have a translation.
+  const translations =
+    portalLocales(tenant.locale).length > 1
+      ? await articleTranslationStates(tenant.id, articles.map((a) => a.id))
+      : null;
 
   const selectedCount = selected
     ? selectedIsParent
@@ -338,6 +348,11 @@ export default async function KbPage({
                   ` — ${t("app.shell.paletteArticleViews", { count: selectedViews })}`}
               </p>
             </div>
+            {canManage && (
+              <Link href="/app/kb/translations" style={secondaryAction}>
+                {soverixText(t.locale.code, "textsLink")}
+              </Link>
+            )}
             {canManage && selected && (
               <>
                 {/* Rename: the field opens on click, without leaving the page. */}
@@ -501,6 +516,13 @@ export default async function KbPage({
                       </span>
                       <span style={{ fontSize: 12.5, color: "var(--ink-3)" }}>{meta}</span>
                     </span>
+                    {translations && (
+                      <TranslationPills
+                        baseLocale={tenant.locale}
+                        uiLocale={t.locale.code}
+                        states={translations.get(a.id)}
+                      />
+                    )}
                     {a.votesUp > 0 && (
                       <span
                         className="tabular-nums whitespace-nowrap"

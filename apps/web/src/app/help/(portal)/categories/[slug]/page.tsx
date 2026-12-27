@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPortalContact, getPortalTenant } from "@/lib/portal-auth";
 import { canReadKb } from "@/lib/portal-config";
-import { getCategoryWithSections } from "@/lib/portal-data";
+import { getCategoryWithSections } from "@/lib/kb-translations";
 import { excerpt } from "../../../portal-format";
 import { getT, type Translate } from "@/i18n/server";
 

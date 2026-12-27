@@ -33,4 +33,4 @@ CMD ["pnpm", "--filter", "@openhelpdesk/worker", "start"]
 
 # ---------- migrate: migrations + RLS (+ demo seed) ----------
 FROM build AS migrate
-CMD ["sh", "-c", "pnpm --filter @openhelpdesk/db db:migrate && pnpm --filter @openhelpdesk/db db:rls && if [ \"$SEED_DEMO\" = \"true\" ]; then pnpm db:seed && pnpm db:seed:auth; fi"]
+CMD ["sh", "-c", "pnpm --filter @openhelpdesk/db db:migrate && pnpm --filter @openhelpdesk/db db:soverix && pnpm --filter @openhelpdesk/db db:rls && if [ \"$SEED_DEMO\" = \"true\" ]; then pnpm db:seed && pnpm db:seed:auth; fi"]

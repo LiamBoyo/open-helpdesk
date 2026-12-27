@@ -17,7 +17,7 @@ import {
   replyToPortalRequest,
 } from "@/lib/portal-write";
 
-import { getT } from "@/i18n/server";
+import { getT, getTenantT } from "@/i18n/server";
 import type { MessageKey } from "@/i18n/dictionaries/en";
 
 /** PT-07 — magic link dispatch. The account is created implicitly. */
@@ -77,7 +77,7 @@ export async function submitRequest(formData: FormData) {
   if (!email || !subject || !body) return;
   const t = await getT();
   const typeKey = REQUEST_TYPE_KEYS[String(formData.get("type") ?? "").trim()];
-  const type = typeKey ? t(typeKey) : null;
+  const type = typeKey ? (await getTenantT())(typeKey) : null;
   const moduleValue = String(formData.get("module") ?? "").trim();
   const priority = URGENCY_TO_PRIORITY[String(formData.get("urgency") ?? "")] ?? "normal";
 

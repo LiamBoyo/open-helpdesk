@@ -4,9 +4,10 @@ import { db, kbArticles } from "@openhelpdesk/db";
 import { and, eq, sql } from "drizzle-orm";
 import { getPortalContact, getPortalTenant } from "@/lib/portal-auth";
 import { canReadKb } from "@/lib/portal-config";
-import { getPublishedArticle } from "@/lib/portal-data";
+import { getPublishedArticle } from "@/lib/kb-translations";
 import { readingMinutes } from "@/i18n/format";
 import { getT } from "@/i18n/server";
+import { soverixText } from "@/i18n/soverix";
 import { ArticleBody } from "@/components/article-body";
 import { parseArticle } from "@/lib/article-format";
 import { VoteBlock } from "./vote-block";
@@ -71,7 +72,18 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
             </p>
           </header>
 
-          <ArticleBody blocks={blocks} />
+          {data.fallbackLocale && (
+            <p
+              className="rounded-[11px] px-4 py-3 text-[14.5px]"
+              style={{ background: "var(--acc-t)", color: "var(--ink-2)" }}
+            >
+              {soverixText(t.locale.code, "notTranslated")}
+            </p>
+          )}
+
+          <div lang={data.fallbackLocale ?? undefined}>
+            <ArticleBody blocks={blocks} />
+          </div>
 
           <VoteBlock slug={article.slug} title={article.title} />
 

@@ -19,12 +19,12 @@ export const hu: Dictionary = {
   "home.eyebrow": "Súgóközpont",
   "home.title": "Miben segíthetünk?",
   "home.subtitle":
-    "Böngésszen az útmutatók között, vagy keresse munkatársainkat hétfőtől péntekig 9 és 18 óra között.",
+    "Böngésszen az útmutatók között, vagy írjon nekünk, ha segítségre van szüksége.",
   "home.categories": "Kategóriák",
   "home.popular": "Legolvasottabb",
   "home.views": { one: "{count} megtekintés", other: "{count} megtekintés" },
   "home.ctaTitle": "Nem találja, amit keres?",
-  "home.ctaBody": "Csapatunk munkaidőben átlagosan 34 perc alatt válaszol.",
+  "home.ctaBody": "Küldje el a kérdését, és e-mailben válaszolunk.",
 
   /* ---------- Search ---------- */
   "search.placeholder": "Keresés a súgóban…",

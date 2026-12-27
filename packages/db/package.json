@@ -17,6 +17,7 @@
     "db:seed": "tsx src/seed/demo.ts",
     "db:seed:desk": "tsx src/seed/desk-run.ts",
     "db:relocalize": "tsx src/seed/relocalize.ts",
+    "db:soverix": "tsx src/apply-soverix.ts",
     "db:rls": "tsx src/apply-rls.ts"
   },
   "dependencies": {

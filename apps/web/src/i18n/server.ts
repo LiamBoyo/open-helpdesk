@@ -2,6 +2,7 @@ import { cache } from "react";
 import { getTenantFromHeaders } from "@/lib/tenant";
 import { renderMessage, splitAround, type Message, type MessageParams } from "./dictionary";
 import { LocaleFormat } from "./format";
+import { getPortalLocale } from "./portal-locale";
 import { DEFAULT_LOCALE, resolveLocale, type LocaleDefinition } from "./locales";
 import { en, type Dictionary, type MessageKey } from "./dictionaries/en";
 import { bg } from "./dictionaries/bg";
@@ -60,7 +61,8 @@ export type Translate = {
 export const getLocale = cache(async (): Promise<LocaleDefinition> => {
   try {
     const tenant = await getTenantFromHeaders();
-    return resolveLocale(tenant?.locale);
+    // Soverix: on the customer portal, the reader may have picked another language.
+    return resolveLocale((await getPortalLocale(tenant?.locale)) ?? tenant?.locale);
   } catch {
     // Route outside the middleware (never in practice): French stays the fallback.
     return resolveLocale(DEFAULT_LOCALE);
@@ -71,6 +73,15 @@ export const getLocale = cache(async (): Promise<LocaleDefinition> => {
 export const getT = cache(async (): Promise<Translate> => {
   const locale = await getLocale();
   return buildTranslate(locale);
+});
+
+/**
+ * Soverix: always the workspace's language, whatever the reader picked. For text that
+ * is stored and then read by agents, such as the request type.
+ */
+export const getTenantT = cache(async (): Promise<Translate> => {
+  const tenant = await getTenantFromHeaders();
+  return buildTranslate(resolveLocale(tenant?.locale));
 });
 
 export function buildTranslate(locale: LocaleDefinition): Translate {

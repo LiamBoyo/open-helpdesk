@@ -3,6 +3,7 @@ import { requireAgent } from "@/lib/session";
 import { getReportData } from "@/lib/reports";
 import { duration } from "@/lib/format";
 import { getT } from "@/i18n/server";
+import { soverixText } from "@/i18n/soverix";
 import { PageHeader, PageShell, card } from "@/components/v2-page";
 
 export default async function DashboardPage() {
@@ -39,7 +40,8 @@ export default async function DashboardPage() {
 
   return (
     <PageShell>
-      <PageHeader title="Dashboard" subtitle="Your workspace at a glance — last 30 days." />
+      <PageHeader title={soverixText(t.locale.code, "dashboard")}
+        subtitle={soverixText(t.locale.code, "dashboardSubtitle")} />
       <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {metrics.map((metric) => (
           <article
@@ -67,7 +69,7 @@ export default async function DashboardPage() {
           gap: 12,
         }}
       >
-        <h2 style={{ fontSize: 15, fontWeight: 600 }}>Quick access</h2>
+        <h2 style={{ fontSize: 15, fontWeight: 600 }}>{soverixText(t.locale.code, "quickAccess")}</h2>
         <div className="flex flex-wrap gap-2">
           {shortcuts.map((item) => (
             <Link

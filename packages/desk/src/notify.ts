@@ -11,6 +11,7 @@
  *             same texts; until then the chat switch of the matrix has no
  *             effect, and the configuration screen must not claim otherwise.
  */
+import { surfaceUrl } from "@openhelpdesk/config";
 import { brandedHtml, brandedText, sendTenantEmail } from "@openhelpdesk/mail";
 import type { DeskConfig, DeskNotificationEvent } from "./config";
 import { domainT, type DeskDomainKey } from "./i18n";
@@ -42,6 +43,9 @@ export type DeskNotification = {
 };
 
 export function tenantUrl(slug: string, path: string): string {
+  // Soverix: with two fixed hosts, {slug}.BASE_DOMAIN does not exist.
+  const fixed = surfaceUrl(path);
+  if (fixed) return fixed;
   const baseDomain = process.env.BASE_DOMAIN ?? "localhost:3000";
   const protocol = baseDomain.includes("localhost") ? "http" : "https";
   return `${protocol}://${slug}.${baseDomain}${path}`;

@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
+import { surfaceUrl } from "@openhelpdesk/config";
 import { people, withTenant } from "@openhelpdesk/db";
 import { sendTenantEmail } from "@openhelpdesk/mail";
 import { and, ne, sql } from "drizzle-orm";
@@ -34,7 +35,9 @@ export async function requestDeskMagicLink(formData: FormData) {
     const baseDomain = process.env.BASE_DOMAIN ?? "localhost:3000";
     const protocol = baseDomain.includes("localhost") ? "http" : "https";
     const token = magicLinkToken(tenant.id, person.contactId);
-    const url = `${protocol}://${tenant.slug}.${baseDomain}/desk/auth?token=${token}`;
+    const url =
+      surfaceUrl(`/desk/auth?token=${token}`) ??
+      `${protocol}://${tenant.slug}.${baseDomain}/desk/auth?token=${token}`;
     await sendTenantEmail({
       tenantId: tenant.id,
       to: person.email,

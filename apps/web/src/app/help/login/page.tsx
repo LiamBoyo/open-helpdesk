@@ -2,6 +2,8 @@ import Link from "next/link";
 import { getPortalTenant } from "@/lib/portal-auth";
 import { requestMagicLink } from "../actions";
 import { getT } from "@/i18n/server";
+import { portalLocales } from "@/i18n/portal-locale";
+import { LanguageSwitch } from "@/components/soverix/language-switch";
 
 /**
  * PT-07 — Portal sign-in: a single field, the email — magic link by default,
@@ -113,6 +115,9 @@ export default async function PortalLoginPage({
         <p className="text-center text-[13.5px]" style={{ color: "var(--ink-3)" }}>
           {t("login.footer")}
         </p>
+        <div className="flex justify-center">
+          <LanguageSwitch current={t.locale.code} locales={portalLocales(tenant?.locale)} />
+        </div>
       </div>
     </div>
   );

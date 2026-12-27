@@ -27,6 +27,32 @@ function resolveTenantSlug(host: string): string | null {
   return slug;
 }
 
+/** Soverix: languages the reader can pick on the portal, e.g. PORTAL_LOCALES=en,hu. */
+const PORTAL_LOCALES = (process.env.PORTAL_LOCALES ?? "")
+  .split(",")
+  .map((code) => code.trim().toLowerCase())
+  .filter(Boolean);
+
+/**
+ * `?lang=hu` on a portal page stores the choice in a cookie and drops the parameter,
+ * so a link can be shared in a given language: /articles/create-account?lang=hu
+ */
+function languageRedirect(request: NextRequest): NextResponse | null {
+  const lang = request.nextUrl.searchParams.get("lang")?.toLowerCase();
+  if (request.method !== "GET" || !lang || !PORTAL_LOCALES.includes(lang)) return null;
+  const url = request.nextUrl.clone();
+  url.searchParams.delete("lang");
+  const response = NextResponse.redirect(url, 307);
+  response.headers.set("cache-control", "no-store");
+  response.cookies.set("ohd_lang", lang, {
+    path: "/",
+    maxAge: 365 * 24 * 3600,
+    sameSite: "lax",
+    secure: (request.headers.get("x-forwarded-proto") ?? url.protocol).startsWith("https"),
+  });
+  return response;
+}
+
 function cleanLegacyPortalPath(pathname: string): string | null {
   if (pathname === "/help") return "/";
   if (pathname.startsWith("/help/")) return pathname.slice("/help".length);
@@ -116,6 +142,13 @@ export function middleware(request: NextRequest) {
   headers.set("x-tenant-slug", slug);
 
   if (surface === "portal") {
+    // The agent workspace lives on STAFF_HOST only.
+    if (STAFF_HOST && (pathname === "/app" || pathname.startsWith("/app/"))) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/";
+      url.search = "";
+      return NextResponse.redirect(url, 307);
+    }
     // Normalize old /help URLs so existing in-app links and old emails still
     // work, while the customer always sees clean public URLs.
     const legacyPath = cleanLegacyPortalPath(pathname);
@@ -142,6 +175,8 @@ export function middleware(request: NextRequest) {
       }
     }
     if (internalPath) {
+      const redirect = languageRedirect(request);
+      if (redirect) return redirect;
       headers.set("x-pathname", internalPath);
       const url = request.nextUrl.clone();
       url.pathname = internalPath;
@@ -168,6 +203,10 @@ export function middleware(request: NextRequest) {
   }
 
   // Legacy subdomain-based installations keep their original behaviour.
+  if (pathname === "/help" || pathname.startsWith("/help/")) {
+    const redirect = languageRedirect(request);
+    if (redirect) return redirect;
+  }
   headers.set("x-pathname", pathname);
   return NextResponse.next({ request: { headers } });
 }

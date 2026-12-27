@@ -30,12 +30,12 @@ export const en = {
   "home.eyebrow": "Help Center",
   "home.title": "How can we help?",
   "home.subtitle":
-    "Browse the guides, or contact our team Monday to Friday, 9 am to 6 pm.",
+    "Browse the guides, or contact our team if you need help.",
   "home.categories": "Categories",
   "home.popular": "Most viewed",
   "home.views": { one: "{count} view", other: "{count} views" },
   "home.ctaTitle": "Can't find what you're looking for?",
-  "home.ctaBody": "Our team replies in 34 minutes on average during business hours.",
+  "home.ctaBody": "Send us a request and we'll get back to you by email.",
 
   "search.placeholder": "Search for answers...",
   "search.emptyTitle": "No results for “{query}”",

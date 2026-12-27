@@ -4,6 +4,9 @@ import { getPortalContact, getPortalTenant } from "@/lib/portal-auth";
 import { getOrgAdminOrg } from "@/lib/portal-data";
 import { portalSignOut } from "../actions";
 import { getT } from "@/i18n/server";
+import { soverixText } from "@/i18n/soverix";
+import { portalLocales } from "@/i18n/portal-locale";
+import { LanguageSwitch } from "@/components/soverix/language-switch";
 import { initials, shortName } from "@/i18n/format";
 
 /**
@@ -79,6 +82,9 @@ export default async function PortalChromeLayout({ children }: { children: React
             <Link href="/help/requests" className="pt-navlink text-[14.5px] font-medium">
               {t("chrome.myRequests")}
             </Link>
+          </div>
+          <div className="max-sm:hidden">
+            <LanguageSwitch current={t.locale.code} locales={portalLocales(tenant?.locale)} />
           </div>
           {session ? (
             <details className="pt-menu relative">
@@ -165,6 +171,9 @@ export default async function PortalChromeLayout({ children }: { children: React
           >
             {t("chrome.myRequests")}
           </Link>
+          <div className="flex flex-none items-center">
+            <LanguageSwitch current={t.locale.code} locales={portalLocales(tenant?.locale)} />
+          </div>
         </div>
       </header>
 
@@ -180,6 +189,12 @@ export default async function PortalChromeLayout({ children }: { children: React
         >
           <span>{t("chrome.copyright", { year: String(new Date().getFullYear()), name })}</span>
           <span className="flex-1" />
+          {/* Soverix: the AGPL asks a modified version to offer its source to its users. */}
+          {process.env.SOURCE_CODE_URL && (
+            <a href={process.env.SOURCE_CODE_URL} className="pt-link">
+              {soverixText(t.locale.code, "sourceCode")}
+            </a>
+          )}
           {!hidePoweredBy && (
             /* The product name is a link: the sentence is split around its
                position so that each language keeps its own word order. */

@@ -7,6 +7,7 @@ import { getT } from "@/i18n/server";
 import { deleteArticle, saveArticle } from "../actions";
 import { ArticleEditor } from "./editor";
 import { ARTICLE_TEMPLATES, templateById } from "@/lib/article-templates";
+import { KbLanguageTabs } from "@/components/soverix/kb-language-tabs";
 import { articleFromTicket } from "@/lib/article-from-ticket";
 
 /**
@@ -203,6 +204,7 @@ export default async function KbEditorPage({
           </span>
         )}
         <span className="flex-1" />
+        {article && <KbLanguageTabs articleId={article.id} baseLocale={tenant.locale} />}
         {article && (
           <button
             formAction={deleteArticle}

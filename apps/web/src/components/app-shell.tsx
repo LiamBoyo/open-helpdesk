@@ -19,6 +19,7 @@
  * menu, following the design: it is a place you go to occasionally, not a peer
  * of the inbox.
  */
+import { soverixText } from "@/i18n/soverix";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
@@ -278,7 +279,7 @@ function deskLeaf(pathname: string, t: ReturnType<typeof useT>): string {
 function crumbFor(pathname: string, t: ReturnType<typeof useT>): Crumb {
   if (pathname.startsWith("/app/desk")) return { root: t("desk.it.rail"), leaf: deskLeaf(pathname, t) };
   const path = pathname.startsWith("/app/") ? pathname.slice(4) : pathname;
-  if (path === "/" || path === "/app") return { root: "Dashboard", leaf: "" };
+  if (path === "/" || path === "/app") return { root: soverixText(t.locale.code, "dashboard"), leaf: "" };
   if (path.startsWith("/contacts")) return { root: t("app.shell.contacts"), leaf: "" };
   if (path.startsWith("/organizations"))
     return { root: t("app.shell.organizations"), leaf: "" };

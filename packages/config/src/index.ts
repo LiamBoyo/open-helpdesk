@@ -99,3 +99,16 @@ export const DOMAIN_VERIFICATION_TXT_PREFIX = "ohd-verify=";
 
 export * from "./edition";
 export * from "./entitlements";
+
+/**
+ * Soverix: absolute URL of `path` when the instance runs on two fixed hosts
+ * (PORTAL_URL for customers, STAFF_HOST for agents). Null when they are not set, and
+ * the caller then falls back to {slug}.BASE_DOMAIN.
+ */
+export function surfaceUrl(path: string): string | null {
+  const isStaff = path === "/app" || path.startsWith("/app/");
+  const origin = isStaff
+    ? process.env.STAFF_HOST && `https://${process.env.STAFF_HOST}`
+    : process.env.PORTAL_URL;
+  return origin ? `${origin.replace(/\/+$/, "")}${path}` : null;
+}

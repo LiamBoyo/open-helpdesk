@@ -5,7 +5,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getPortalContact, getPortalTenant } from "@/lib/portal-auth";
 import { canReadKb } from "@/lib/portal-config";
-import { searchArticles } from "@/lib/portal-data";
+import { searchArticles } from "@/lib/kb-translations";
 
 export async function GET(request: NextRequest) {
   const tenant = await getPortalTenant();

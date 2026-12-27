@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getPortalContact, getPortalTenant } from "@/lib/portal-auth";
 import { canReadKb } from "@/lib/portal-config";
-import { listPublishedCategories, popularArticles } from "@/lib/portal-data";
+import { listPublishedCategories, popularArticles, portalWelcomeText } from "@/lib/kb-translations";
 import { getT } from "@/i18n/server";
 import { PortalSearchBar } from "./search-bar";
 
@@ -17,8 +17,7 @@ export default async function HelpHome() {
     ? await Promise.all([listPublishedCategories(tenant.id), popularArticles(tenant.id, 5)])
     : [[], []];
   // Split the tenant's welcome text into a heading and a subtitle.
-  const welcomeText =
-    (tenant.portalConfig as { welcomeText?: string } | null)?.welcomeText?.trim();
+  const welcomeText = portalWelcomeText(tenant, t.locale.code);
   const welcomeMatch = welcomeText?.match(/^(.+?[.!?])(?:\s+|\n+)(.+)$/s);
   const welcome = welcomeMatch?.[1] || welcomeText || t("home.title");
   const welcomeSubtitle = welcomeMatch?.[2] || t("home.subtitle");

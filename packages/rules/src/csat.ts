@@ -10,6 +10,8 @@ import { sendTenantEmail } from "@openhelpdesk/mail";
 const SECRET = process.env.BETTER_AUTH_SECRET ?? "dev-secret-change-me";
 const BASE_DOMAIN = process.env.BASE_DOMAIN ?? "localhost:3000";
 const PROTOCOL = BASE_DOMAIN.includes("localhost") ? "http" : "https";
+// Soverix: with a fixed customer host, {slug}.BASE_DOMAIN does not exist.
+const PORTAL_URL = process.env.PORTAL_URL?.replace(/\/+$/, "") || undefined;
 
 export function csatSignature(ticketId: string, score: string): string {
   return createHmac("sha256", SECRET).update(`csat:${ticketId}:${score}`).digest("hex").slice(0, 32);
@@ -45,7 +47,7 @@ export async function maybeSendCsat(tenantId: string, ticketId: string): Promise
   const [requester] = await db.select().from(contacts).where(eq(contacts.id, ticket.requesterId));
   if (!requester) return false;
 
-  const base = `${PROTOCOL}://${tenant.slug}.${BASE_DOMAIN}/api/csat`;
+  const base = `${PORTAL_URL ?? `${PROTOCOL}://${tenant.slug}.${BASE_DOMAIN}`}/api/csat`;
   const link = (score: "good" | "bad") =>
     `${base}?t=${ticket.id}&s=${score}&sig=${csatSignature(ticket.id, score)}`;
   // System emails sent from the rules engine cannot reach the dictionaries:
