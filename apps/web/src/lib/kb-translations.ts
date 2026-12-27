@@ -111,7 +111,7 @@ export async function getPublishedArticle(tenantId: string, slug: string) {
   const data = await base.getPublishedArticle(tenantId, slug);
   if (!data) return null;
   const locale = await translatedLocale();
-  if (!locale) return { ...data, fallbackLocale: null };
+  if (!locale) return { ...data, fallbackLocale: null, originalTitle: data.article.title };
   const [texts, articles] = await Promise.all([
     categoryTexts(tenantId, locale),
     articleTexts(tenantId, locale, [slug, ...data.related.map((r) => r.slug)]),
@@ -125,6 +125,7 @@ export async function getPublishedArticle(tenantId: string, slug: string) {
     related: data.related.map((r) => ({ ...r, title: articles.get(r.slug)?.title ?? r.title })),
     section: data.section && withText(data.section, texts),
     root: data.root && withText(data.root, texts),
+    originalTitle: data.article.title,
     /** Language actually shown when the reader's own is missing. */
     fallbackLocale: text ? null : resolveLocale(tenant?.locale).code,
   };

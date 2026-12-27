@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db, kbArticles } from "@openhelpdesk/db";
@@ -7,10 +8,30 @@ import { canReadKb } from "@/lib/portal-config";
 import { getPublishedArticle } from "@/lib/kb-translations";
 import { readingMinutes } from "@/i18n/format";
 import { getT } from "@/i18n/server";
+import { excerpt } from "../../../portal-format";
 import { soverixText } from "@/i18n/soverix";
 import { ArticleBody } from "@/components/article-body";
 import { parseArticle } from "@/lib/article-format";
 import { VoteBlock } from "./vote-block";
+
+/** Soverix: title and description for the browser tab and for search engines. */
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  if (!(await canReadKb(Boolean(await getPortalContact())))) return {};
+  const tenant = await getPortalTenant();
+  const data = tenant && (await getPublishedArticle(tenant.id, (await params).slug));
+  if (!data) return {};
+  const { title: seoTitle } = (data.article.seo ?? {}) as { title?: string };
+  // The SEO title is written with the original: a translation keeps its own.
+  const original = data.article.title === data.originalTitle;
+  return {
+    title: (original && seoTitle) || data.article.title,
+    description: excerpt(data.article.bodyHtml) || undefined,
+  };
+}
 
 /** PT-03 — Article: rich 66ch rendering, meta, vote, related articles, "On this page" TOC. */
 export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPortalContact, getPortalTenant } from "@/lib/portal-auth";
@@ -67,6 +68,19 @@ function SectionAccordion({
       </div>
     </details>
   );
+}
+
+/** Soverix: title and description for the browser tab and for search engines. */
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  if (!(await canReadKb(Boolean(await getPortalContact())))) return {};
+  const tenant = await getPortalTenant();
+  const data = tenant && (await getCategoryWithSections(tenant.id, (await params).slug));
+  if (!data) return {};
+  return { title: data.category.name, description: data.category.description ?? undefined };
 }
 
 /** PT-02 — Category: breadcrumb, one accordion per section, "Other categories" sidebar. */

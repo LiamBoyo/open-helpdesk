@@ -88,6 +88,7 @@ export async function saveCategoryTexts(formData: FormData) {
     .set({
       name,
       description: text(formData, "description") || null,
+      position: Math.min(999, Math.max(0, Math.trunc(Number(text(formData, "position"))) || 0)),
       icon: [...text(formData, "icon")].slice(0, 4).join("") || null,
     })
     .where(and(eq(kbCategories.tenantId, tenant.id), eq(kbCategories.id, categoryId)))

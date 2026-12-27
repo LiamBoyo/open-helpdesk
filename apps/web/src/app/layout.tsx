@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getLocale } from "@/i18n/server";
 import { getTenantFromHeaders } from "@/lib/tenant";
+import { AccentTheme } from "@/components/soverix/accent-theme";
 import "./globals.css";
 
 /**
@@ -22,7 +23,11 @@ export async function generateMetadata(): Promise<Metadata> {
   const tenant = await getTenantFromHeaders().catch(() => null);
   const favicon = (tenant?.branding as { faviconUrl?: string } | null)?.faviconUrl;
   return {
-    title: "Open HelpDesk",
+    // Soverix: the workspace's name in the tab and in search results.
+    title: {
+      default: tenant?.name ?? "Open HelpDesk",
+      template: `%s · ${(tenant?.name ?? "Open HelpDesk").replaceAll("%s", "")}`,
+    },
     icons: {
       // A tenant's own favicon replaces both. Otherwise the SVG, which is sharp
       // at every size, with the .ico for the browsers that ignore SVG icons.
@@ -43,9 +48,13 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
+  const tenant = await getTenantFromHeaders().catch(() => null);
   return (
     <html lang={locale.code} dir={locale.dir}>
-      <body>{children}</body>
+      <body>
+        <AccentTheme accent={(tenant?.branding as { accentColor?: string } | null)?.accentColor} />
+        {children}
+      </body>
     </html>
   );
 }

@@ -145,10 +145,23 @@ export default async function KbTextsPage({
                   style={input}
                 />
               </label>
-              <label style={label}>
-                {s("icon")}
-                <input name="icon" defaultValue={c.icon ?? ""} style={{ ...input, width: 80 }} />
-              </label>
+              <div className="flex gap-5">
+                <label style={label}>
+                  {s("icon")}
+                  <input name="icon" defaultValue={c.icon ?? ""} style={{ ...input, width: 80 }} />
+                </label>
+                <label style={label}>
+                  {s("position")}
+                  <input
+                    name="position"
+                    type="number"
+                    min={0}
+                    max={999}
+                    defaultValue={c.position}
+                    style={{ ...input, width: 80 }}
+                  />
+                </label>
+              </div>
             </div>
             {extra.map((code) => {
               const current = textOf(c.id, code);
