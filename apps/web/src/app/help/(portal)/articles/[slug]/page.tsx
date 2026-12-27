@@ -6,6 +6,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { getPortalContact, getPortalTenant } from "@/lib/portal-auth";
 import { canReadKb } from "@/lib/portal-config";
 import { getPublishedArticle } from "@/lib/kb-translations";
+import { previousVote } from "@/lib/kb-feedback";
 import { readingMinutes } from "@/i18n/format";
 import { getT } from "@/i18n/server";
 import { excerpt } from "../../../portal-format";
@@ -106,7 +107,11 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
             <ArticleBody blocks={blocks} />
           </div>
 
-          <VoteBlock slug={article.slug} title={article.title} />
+          <VoteBlock
+            slug={article.slug}
+            title={article.title}
+            initial={await previousVote(article.id, data.fallbackLocale ?? t.locale.code)}
+          />
 
           {related.length > 0 && (
             <section className="mt-2 flex flex-col gap-[11px]">

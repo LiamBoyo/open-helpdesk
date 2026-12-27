@@ -7,12 +7,23 @@
  */
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { voteArticle } from "../../../actions";
+import { commentOnArticle, voteArticle } from "../../../actions";
 import { useT } from "@/i18n/client";
+import { soverixText } from "@/i18n/soverix";
 
-export function VoteBlock({ slug, title }: { slug: string; title: string }) {
+export function VoteBlock({
+  slug,
+  title,
+  initial = null,
+}: {
+  slug: string;
+  title: string;
+  /** Soverix: the vote this reader already cast. */
+  initial?: "up" | "down" | null;
+}) {
   const t = useT();
-  const [vote, setVote] = useState<"up" | "down" | null>(null);
+  const [vote, setVote] = useState<"up" | "down" | null>(initial);
+  const [commentSent, setCommentSent] = useState(false);
   const [, startTransition] = useTransition();
 
   function cast(next: "up" | "down") {
@@ -74,6 +85,37 @@ export function VoteBlock({ slug, title }: { slug: string; title: string }) {
           <p className="text-[15px]" style={{ color: "var(--ink)", textWrap: "pretty" }}>
             {t("vote.sorry")}
           </p>
+          {commentSent ? (
+            <p role="status" className="text-[14.5px] font-medium" style={{ color: "var(--ok)" }}>
+              {t("vote.thanks")}
+            </p>
+          ) : (
+            <form
+              action={async (data) => {
+                await commentOnArticle(data);
+                setCommentSent(true);
+              }}
+              className="flex flex-col items-start gap-2.5"
+            >
+              <input type="hidden" name="slug" value={slug} />
+              <label className="flex w-full flex-col gap-1.5 text-[14px] font-medium">
+                {soverixText(t.locale.code, "whatMissing")}
+                <textarea
+                  name="comment"
+                  required
+                  rows={3}
+                  maxLength={500}
+                  className="pt-input px-3 py-2 text-[15px] font-normal"
+                />
+              </label>
+              <p className="text-[13px]" style={{ color: "var(--ink-2)" }}>
+                {soverixText(t.locale.code, "whatMissingHint")}
+              </p>
+              <button type="submit" className="pt-outline h-10 rounded-[10px] px-4 text-[14px] font-semibold">
+                {soverixText(t.locale.code, "send")}
+              </button>
+            </form>
+          )}
           <Link
             href={prefill}
             className="grid h-11 w-fit place-items-center rounded-[10px] px-[18px] text-[14.5px] font-semibold text-white hover:no-underline"

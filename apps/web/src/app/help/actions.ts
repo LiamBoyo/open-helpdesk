@@ -3,8 +3,8 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
-import { db, kbArticles, tickets } from "@openhelpdesk/db";
-import { and, eq, sql } from "drizzle-orm";
+import { db, tickets } from "@openhelpdesk/db";
+import { and, eq } from "drizzle-orm";
 import {
   PORTAL_COOKIE,
   getPortalContact,
@@ -17,6 +17,7 @@ import {
   replyToPortalRequest,
 } from "@/lib/portal-write";
 
+import { castVote, commentVote } from "@/lib/kb-feedback";
 import { getT, getTenantT } from "@/i18n/server";
 import type { MessageKey } from "@/i18n/dictionaries/en";
 
@@ -167,15 +168,17 @@ export async function toggleRequestResolved(formData: FormData) {
 export async function voteArticle(formData: FormData) {
   const tenant = await getPortalTenant();
   if (!tenant) return;
-  const slug = String(formData.get("slug"));
-  const vote = formData.get("vote") === "down" ? "down" : "up";
-  await db
-    .update(kbArticles)
-    .set(
-      vote === "up"
-        ? { votesUp: sql`${kbArticles.votesUp} + 1` }
-        : { votesDown: sql`${kbArticles.votesDown} + 1` },
-    )
-    .where(and(eq(kbArticles.tenantId, tenant.id), eq(kbArticles.slug, slug)));
-  revalidatePath(`/help/articles/${slug}`);
+  // Soverix: one vote per reader and language, kept in lib/kb-feedback.
+  await castVote(tenant.id, String(formData.get("slug")), formData.get("vote") !== "down");
+}
+
+/** Soverix: "What was missing?", the optional note that goes with a 👎. */
+export async function commentOnArticle(formData: FormData) {
+  const tenant = await getPortalTenant();
+  if (!tenant) return;
+  await commentVote(
+    tenant.id,
+    String(formData.get("slug")),
+    String(formData.get("comment") ?? ""),
+  );
 }

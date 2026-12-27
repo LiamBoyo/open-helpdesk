@@ -7,6 +7,7 @@ Runs [help.soverix.chat](https://help.soverix.chat). Upstream: https://github.co
 - **Two fixed hosts**: customers on `PORTAL_HOST`, agents on `STAFF_HOST` (`apps/web/src/middleware.ts`).
 - **Portal in several languages**: language switch, translated articles, categories and welcome text.
 - **Category texts screen**: `/kb/translations` on the staff host.
+- **Article feedback**: one vote per browser and language, with an optional note, at `/kb/feedback`.
 - **Colours** follow the accent set in Settings > General, in the portal and in the agent workspace.
 - **Mail links** point to the two hosts instead of `{slug}.BASE_DOMAIN`.
 

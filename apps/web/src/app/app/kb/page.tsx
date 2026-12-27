@@ -139,6 +139,7 @@ export default async function KbPage({
             draftBodyHtml: kbArticles.draftBodyHtml,
             viewCount: kbArticles.viewCount,
             votesUp: kbArticles.votesUp,
+            votesDown: kbArticles.votesDown,
             updatedAt: kbArticles.updatedAt,
             authorName: users.name,
           })
@@ -348,6 +349,9 @@ export default async function KbPage({
                   ` — ${t("app.shell.paletteArticleViews", { count: selectedViews })}`}
               </p>
             </div>
+            <Link href="/app/kb/feedback" style={secondaryAction}>
+              {soverixText(t.locale.code, "feedback")}
+            </Link>
             {canManage && (
               <Link href="/app/kb/translations" style={secondaryAction}>
                 {soverixText(t.locale.code, "textsLink")}
@@ -530,6 +534,15 @@ export default async function KbPage({
                         style={{ fontSize: 12, fontWeight: 600, color: "var(--ok)" }}
                       >
                         +{t.fmt.number(a.votesUp)}
+                      </span>
+                    )}
+                    {a.votesDown > 0 && (
+                      <span
+                        className="tabular-nums whitespace-nowrap"
+                        title={soverixText(t.locale.code, "notHelpful")}
+                        style={{ fontSize: 12, fontWeight: 600, color: "var(--dang)" }}
+                      >
+                        −{t.fmt.number(a.votesDown)}
                       </span>
                     )}
                     <span

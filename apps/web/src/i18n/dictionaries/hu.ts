@@ -50,9 +50,9 @@ export const hu: Dictionary = {
   "vote.question": "Hasznos volt ez a cikk?",
   "vote.yes": "Igen",
   "vote.no": "Nem",
-  "vote.thanks": "Köszönjük a visszajelzését.",
+  "vote.thanks": "Köszönjük a visszajelzésedet!",
   "vote.sorry":
-    "Sajnáljuk, hogy ez a cikk nem válaszolta meg a kérdését. Szeretne beszélni munkatársainkkal?",
+    "Sajnáljuk, hogy nem segített. Írd meg, mi hiányzott, vagy kérj segítséget a csapatunktól.",
   "vote.prefill": "Előre kitöltött kérés létrehozása",
   "vote.prefillSubject": "A(z) „{title}” cikkel kapcsolatban",
 
